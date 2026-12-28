@@ -1,9 +1,10 @@
 import 'server-only';
 
-import { and, asc, desc, eq, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, isNotNull, sql } from 'drizzle-orm';
 import { withDatabase } from '../db';
 import { collections, profiles } from '../db/schema';
 import { currentUserId } from '../profile/queries';
+import type { DatabaseTransaction } from '../db';
 
 const collectionFields = {
   id: collections.id,
@@ -14,6 +15,38 @@ const collectionFields = {
   createdAt: collections.createdAt,
   updatedAt: collections.updatedAt,
 };
+
+// deliberately not async. It returns a query builder.
+export function getOwnedCollectionForUpdate(tx: DatabaseTransaction, collectionId: string) {
+  const ownedCollection = tx
+    .select({
+      slug: collections.slug,
+      ownerId: collections.ownerId,
+    })
+    .from(collections)
+    .where(and(eq(collections.id, collectionId), eq(collections.ownerId, currentUserId)))
+    .for('update')
+    .as('owned_collection');
+
+  return tx
+    .select({
+      slug: ownedCollection.slug,
+      username: profiles.username,
+    })
+    .from(ownedCollection)
+    .innerJoin(profiles, eq(ownedCollection.ownerId, profiles.id));
+}
+
+export function getCurrentCollectionOwner(tx: DatabaseTransaction) {
+  return tx
+    .select({
+      id: profiles.id,
+      username: profiles.username,
+    })
+    .from(profiles)
+    .where(and(eq(profiles.id, currentUserId), isNotNull(profiles.onboardingCompletedAt)))
+    .limit(1);
+}
 
 export async function getCollection(username: string, slug: string) {
   return withDatabase(

@@ -40,8 +40,8 @@ beforeEach(async () => {
   actor = alice;
 
   await db.exec(`
-    TRUNCATE auth.users CASCADE;
-
+    TRUNCATE auth.users, curation.videos CASCADE;
+    
     INSERT INTO auth.users VALUES ('${alice}'), ('${bob}');
 
     UPDATE curation.profiles
@@ -81,3 +81,33 @@ export const withDatabase = vi.fn<WithDatabase>(async (run, route) => {
     });
   });
 });
+
+export async function suppressCollectionMutation(
+  operation: 'UPDATE' | 'DELETE',
+  run: () => Promise<void>,
+): Promise<void> {
+  await db.exec(`
+    CREATE FUNCTION curation.suppress_collection_mutation()
+    RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+    BEGIN
+      RETURN NULL;
+    END;
+    $$;
+
+    CREATE TRIGGER suppress_collection_mutation
+    BEFORE ${operation} ON curation.collections
+    FOR EACH ROW
+    EXECUTE FUNCTION curation.suppress_collection_mutation();
+  `);
+
+  try {
+    await run();
+  } finally {
+    await db.exec(`
+      DROP TRIGGER suppress_collection_mutation ON curation.collections;
+      DROP FUNCTION curation.suppress_collection_mutation();
+    `);
+  }
+}

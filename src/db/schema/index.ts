@@ -43,18 +43,22 @@ export const profiles = curation
   )
   .enableRLS();
 
+export const collectionWriteColumns = () => ({
+  ownerId: uuid('owner_id')
+    .notNull()
+    .references(() => profiles.id, { onDelete: 'cascade' }),
+  title: text('title').notNull(),
+  slug: text('slug').notNull(),
+  description: text('description'),
+  visibility: visibility('visibility').notNull().default('private'),
+});
+
 export const collections = curation
   .table(
     'collections',
     {
       id: uuid('id').defaultRandom().primaryKey(),
-      ownerId: uuid('owner_id')
-        .notNull()
-        .references(() => profiles.id, { onDelete: 'cascade' }),
-      title: text('title').notNull(),
-      slug: text('slug').notNull(),
-      description: text('description'),
-      visibility: visibility('visibility').notNull().default('private'),
+      ...collectionWriteColumns(),
       ...dates(),
     },
     (t) => [

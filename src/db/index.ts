@@ -5,6 +5,11 @@ import postgres from 'postgres';
 import { authClient } from '../server';
 import * as schema from './schema';
 
+export type DatabaseTransaction = Parameters<
+  Parameters<ReturnType<typeof connect>['transaction']>[0]
+>[0];
+type Route = { username: string; slug: string };
+
 function connect() {
   const url = process.env.DATABASE_URL;
   if (!url || new URL(url).username.split('.')[0] !== 'scy_app') {
@@ -14,8 +19,6 @@ function connect() {
 }
 
 let db: ReturnType<typeof connect> | undefined;
-type DatabaseTransaction = Parameters<Parameters<ReturnType<typeof connect>['transaction']>[0]>[0];
-type Route = { username: string; slug: string };
 
 // Pass route only on a direct collection request. Never accept an actor ID from a form.
 export async function withDatabase<T>(

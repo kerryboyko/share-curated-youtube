@@ -1,8 +1,21 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { alice, bob, db, signInAs, withDatabase } from '../../tests/testDb';
-import { createCollection, isCollectionSlugAvailable } from './actions';
+import {
+  alice,
+  bob,
+  db,
+  signInAs,
+  suppressCollectionMutation,
+  withDatabase,
+} from '../../tests/testDb';
+
+import {
+  createCollection,
+  deleteCollection,
+  isCollectionSlugAvailable,
+  updateCollection,
+} from './actions';
 import { getCollection, getCurrentUserCollections } from './queries';
 
 vi.mock('server-only', () => ({}));
@@ -19,6 +32,7 @@ vi.mock('next/navigation', () => ({
 
 const collectionId = '20000000-0000-4000-8000-000000000001';
 const secondCollectionId = '20000000-0000-4000-8000-000000000002';
+const missingCollectionId = '20000000-0000-4000-8000-000000000099';
 
 const redirected = new Error('Redirect');
 
@@ -265,5 +279,408 @@ describe('createCollection', () => {
 
     expect(revalidatePath).not.toHaveBeenCalled();
     expect(redirect).not.toHaveBeenCalled();
+  });
+});
+
+describe('updateCollection', () => {
+  it('updates a collection without changing its slug', async () => {
+    const data = form({
+      slug: 'screenwriting',
+      title: 'Advanced Screenwriting',
+      visibility: 'unlisted',
+    });
+
+    await expect(updateCollection(collectionId, 'screenwriting', data)).rejects.toBe(redirected);
+
+    expect(await getCollection('alice', 'screenwriting')).toMatchObject({
+      id: collectionId,
+      title: 'Advanced Screenwriting',
+      description: 'A collection of films.',
+      visibility: 'unlisted',
+    });
+
+    expect(revalidatePath).toHaveBeenCalledWith('/alice');
+    expect(revalidatePath).toHaveBeenCalledWith('/alice/c/screenwriting');
+    expect(redirect).toHaveBeenCalledExactlyOnceWith('/alice/c/screenwriting');
+  });
+
+  it('clears an existing description', async () => {
+    const data = form({
+      slug: 'screenwriting',
+      description: '',
+    });
+
+    await expect(updateCollection(collectionId, 'screenwriting', data)).rejects.toBe(redirected);
+
+    expect((await getCollection('alice', 'screenwriting'))?.description).toBeNull();
+  });
+
+  it('changes the slug when explicitly confirmed', async () => {
+    const data = form({
+      slug: 'Film-Studies',
+      confirmed: 'film-studies',
+    });
+
+    await expect(updateCollection(collectionId, 'screenwriting', data)).rejects.toBe(redirected);
+
+    expect(await getCollection('alice', 'screenwriting')).toBeUndefined();
+
+    expect(await getCollection('alice', 'film-studies')).toMatchObject({
+      id: collectionId,
+      slug: 'film-studies',
+    });
+
+    expect(revalidatePath).toHaveBeenCalledWith('/alice/c/screenwriting');
+    expect(revalidatePath).toHaveBeenCalledWith('/alice/c/film-studies');
+    expect(redirect).toHaveBeenCalledExactlyOnceWith('/alice/c/film-studies');
+  });
+
+  it.each([undefined, 'incorrect'])(
+    'rejects a slug change without matching confirmation (%s)',
+    async (confirmation) => {
+      const data = form();
+
+      if (confirmation !== undefined) {
+        data.set('confirmed', confirmation);
+      }
+
+      expect(await updateCollection(collectionId, 'screenwriting', data)).toBe(
+        'Confirm the change to your collection URL.',
+      );
+
+      expect(await getCollection('alice', 'screenwriting')).toBeDefined();
+      expect(revalidatePath).not.toHaveBeenCalled();
+      expect(redirect).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a malformed collection ID before querying', async () => {
+    expect(await updateCollection('invalid', 'screenwriting', form())).toBe(
+      'Collection not found or you do not have permission to edit it.',
+    );
+
+    expect(withDatabase).not.toHaveBeenCalled();
+  });
+
+  it('rejects invalid collection data before querying', async () => {
+    expect(await updateCollection(collectionId, 'screenwriting', form({ title: '' }))).toBe(
+      'Enter a collection title.',
+    );
+
+    expect(withDatabase).not.toHaveBeenCalled();
+  });
+
+  it('rejects an unknown collection', async () => {
+    expect(await updateCollection(missingCollectionId, 'screenwriting', form())).toBe(
+      'Collection not found or you do not have permission to edit it.',
+    );
+  });
+
+  it.each(['', bob])('prevents unauthorized updates (%s)', async (actor) => {
+    signInAs(actor);
+
+    expect(await updateCollection(collectionId, 'screenwriting', form())).toBe(
+      'Collection not found or you do not have permission to edit it.',
+    );
+
+    signInAs(alice);
+
+    expect(await getCollection('alice', 'screenwriting')).toMatchObject({
+      title: 'Screenwriting',
+      visibility: 'public',
+    });
+
+    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('rejects a stale slug', async () => {
+    expect(await updateCollection(collectionId, 'old-slug', form())).toBe(
+      'This collection has changed. Reload the page.',
+    );
+
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('rejects a slug already used by another collection', async () => {
+    const data = form({
+      slug: 'documentaries',
+      confirmed: 'documentaries',
+    });
+
+    expect(await updateCollection(collectionId, 'screenwriting', data)).toBe(
+      'You already have a collection with that URL.',
+    );
+
+    expect(await getCollection('alice', 'screenwriting')).toBeDefined();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('ignores a submitted owner ID', async () => {
+    const data = form({ slug: 'screenwriting' });
+
+    data.set('ownerId', bob);
+
+    await expect(updateCollection(collectionId, 'screenwriting', data)).rejects.toBe(redirected);
+
+    expect(await getCollection('alice', 'screenwriting')).toMatchObject({
+      id: collectionId,
+      isOwner: true,
+    });
+  });
+
+  it('handles unexpected database errors', async () => {
+    withDatabase.mockRejectedValueOnce(new Error('Private database details'));
+
+    expect(await updateCollection(collectionId, 'screenwriting', form())).toBe(
+      'Could not save your collection. Please try again.',
+    );
+
+    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('immediately hides a public collection when made private', async () => {
+    const data = form({
+      slug: 'screenwriting',
+      visibility: 'private',
+    });
+
+    await expect(updateCollection(collectionId, 'screenwriting', data)).rejects.toBe(redirected);
+
+    signInAs('');
+
+    expect(await getCollection('alice', 'screenwriting')).toBeUndefined();
+  });
+
+  it('allows anonymous access when a private collection becomes public', async () => {
+    const data = form({
+      slug: 'documentaries',
+      visibility: 'public',
+    });
+
+    await expect(updateCollection(secondCollectionId, 'documentaries', data)).rejects.toBe(
+      redirected,
+    );
+
+    signInAs('');
+
+    expect(await getCollection('alice', 'documentaries')).toMatchObject({
+      visibility: 'public',
+      isOwner: false,
+    });
+  });
+
+  it('allows direct anonymous access when a private collection becomes unlisted', async () => {
+    const data = form({
+      slug: 'documentaries',
+      visibility: 'unlisted',
+    });
+
+    await expect(updateCollection(secondCollectionId, 'documentaries', data)).rejects.toBe(
+      redirected,
+    );
+
+    signInAs('');
+
+    expect(await getCollection('alice', 'documentaries')).toMatchObject({
+      visibility: 'unlisted',
+      isOwner: false,
+    });
+  });
+
+  it('reports a stale collection when the database suppresses an update', async () => {
+    await suppressCollectionMutation('UPDATE', async () => {
+      const data = form({
+        slug: 'screenwriting',
+        title: 'Advanced Screenwriting',
+      });
+
+      expect(await updateCollection(collectionId, 'screenwriting', data)).toBe(
+        'This collection has changed. Reload the page.',
+      );
+
+      expect(await getCollection('alice', 'screenwriting')).toMatchObject({
+        title: 'Screenwriting',
+      });
+
+      expect(revalidatePath).not.toHaveBeenCalled();
+      expect(redirect).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('deleteCollection', () => {
+  it('deletes an owned collection with matching confirmation', async () => {
+    await expect(deleteCollection(collectionId, 'screenwriting')).rejects.toBe(redirected);
+
+    expect(await getCollection('alice', 'screenwriting')).toBeUndefined();
+    expect(await getCollection('alice', 'documentaries')).toBeDefined();
+
+    expect(revalidatePath).toHaveBeenCalledWith('/alice');
+    expect(revalidatePath).toHaveBeenCalledWith('/alice/c/screenwriting');
+    expect(redirect).toHaveBeenCalledExactlyOnceWith('/alice');
+  });
+
+  it('deletes a private collection', async () => {
+    await expect(deleteCollection(secondCollectionId, 'documentaries')).rejects.toBe(redirected);
+
+    expect(await getCollection('alice', 'documentaries')).toBeUndefined();
+    expect(await getCollection('alice', 'screenwriting')).toBeDefined();
+  });
+
+  it.each(['', 'incorrect', 'Screenwriting', ' screenwriting '])(
+    'rejects incorrect deletion confirmation (%s)',
+    async (confirmation) => {
+      expect(await deleteCollection(collectionId, confirmation)).toBe(
+        'Enter the collection URL slug to confirm deletion.',
+      );
+
+      expect(await getCollection('alice', 'screenwriting')).toBeDefined();
+      expect(revalidatePath).not.toHaveBeenCalled();
+      expect(redirect).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects a malformed collection ID before querying', async () => {
+    expect(await deleteCollection('invalid', 'screenwriting')).toBe(
+      'Collection not found or you do not have permission to edit it.',
+    );
+
+    expect(withDatabase).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('rejects an unknown collection', async () => {
+    expect(await deleteCollection(missingCollectionId, 'screenwriting')).toBe(
+      'Collection not found or you do not have permission to edit it.',
+    );
+
+    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it.each(['', bob])('prevents unauthorized deletion (%s)', async (actor) => {
+    signInAs(actor);
+
+    expect(await deleteCollection(collectionId, 'screenwriting')).toBe(
+      'Collection not found or you do not have permission to edit it.',
+    );
+
+    signInAs(alice);
+
+    expect(await getCollection('alice', 'screenwriting')).toBeDefined();
+    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('prevents another curator from deleting a private collection', async () => {
+    signInAs(bob);
+
+    expect(await deleteCollection(secondCollectionId, 'documentaries')).toBe(
+      'Collection not found or you do not have permission to edit it.',
+    );
+
+    signInAs(alice);
+
+    expect(await getCollection('alice', 'documentaries')).toBeDefined();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('makes a deleted collection slug available again', async () => {
+    expect(await isCollectionSlugAvailable('screenwriting')).toBe(false);
+
+    await expect(deleteCollection(collectionId, 'screenwriting')).rejects.toBe(redirected);
+
+    expect(await isCollectionSlugAvailable('screenwriting')).toBe(true);
+  });
+
+  it('rejects a second attempt to delete the same collection', async () => {
+    await expect(deleteCollection(collectionId, 'screenwriting')).rejects.toBe(redirected);
+
+    vi.clearAllMocks();
+
+    expect(await deleteCollection(collectionId, 'screenwriting')).toBe(
+      'Collection not found or you do not have permission to edit it.',
+    );
+
+    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('reports a missing collection when the database suppresses deletion', async () => {
+    await suppressCollectionMutation('DELETE', async () => {
+      expect(await deleteCollection(collectionId, 'screenwriting')).toBe(
+        'Collection not found or you do not have permission to edit it.',
+      );
+
+      expect(await getCollection('alice', 'screenwriting')).toBeDefined();
+      expect(revalidatePath).not.toHaveBeenCalled();
+      expect(redirect).not.toHaveBeenCalled();
+    });
+  });
+
+  it('does not expose unexpected database errors', async () => {
+    withDatabase.mockRejectedValueOnce(new Error('Private database details'));
+
+    expect(await deleteCollection(collectionId, 'screenwriting')).toBe(
+      'Could not delete your collection. Please try again.',
+    );
+
+    expect(revalidatePath).not.toHaveBeenCalled();
+    expect(redirect).not.toHaveBeenCalled();
+  });
+
+  it('preserves shared videos and other collections commentary when deleting', async () => {
+    await db.exec(`
+    INSERT INTO curation.videos (youtube_id, title, duration_seconds)
+    VALUES ('abcdefghijk', 'Example Video', 600)
+    ON CONFLICT (youtube_id) DO NOTHING;
+
+    INSERT INTO curation.collection_videos
+      (collection_id, youtube_id, position, commentary, start_seconds, end_seconds)
+    VALUES
+      (
+        '${collectionId}',
+        'abcdefghijk',
+        0,
+        'An example of visual storytelling.',
+        30,
+        90
+      ),
+      (
+        '${secondCollectionId}',
+        'abcdefghijk',
+        0,
+        'An example of documentary filmmaking.',
+        120,
+        180
+      );
+  `);
+
+    await expect(deleteCollection(collectionId, 'screenwriting')).rejects.toBe(redirected);
+
+    const entries = await db.query(`
+    SELECT collection_id, commentary, start_seconds, end_seconds
+    FROM curation.collection_videos
+    WHERE youtube_id = 'abcdefghijk'
+  `);
+
+    expect(entries.rows).toEqual([
+      {
+        collection_id: secondCollectionId,
+        commentary: 'An example of documentary filmmaking.',
+        start_seconds: 120,
+        end_seconds: 180,
+      },
+    ]);
+
+    const videos = await db.query(`
+    SELECT youtube_id
+    FROM curation.videos
+    WHERE youtube_id = 'abcdefghijk'
+  `);
+
+    expect(videos.rows).toEqual([{ youtube_id: 'abcdefghijk' }]);
   });
 });

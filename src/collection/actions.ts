@@ -1,13 +1,15 @@
 'use server';
 
-import { and, eq, isNotNull, notExists, sql } from 'drizzle-orm';
+import { and, eq, isNotNull, notExists } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { withDatabase } from '../db';
 import { collections, profiles } from '../db/schema';
+import { collectionInserts } from '../db/inserts';
 import { currentUserId } from '../profile/queries';
 import { collectionSchema, collectionSlugSchema } from './validation';
+import { getCurrentCollectionOwner, getOwnedCollectionForUpdate } from './queries';
 
 const ERRORS = {
   unavailable: 'You already have a collection with that URL.',
@@ -69,46 +71,36 @@ export async function createCollection(form: FormData): Promise<string> {
 
   const { title, slug, description, visibility } = parsed.data;
 
-  let username: string | undefined;
+  let result: { error: string } | { username: string };
 
   try {
-    username = await withDatabase(async (tx) => {
-      const [owner] = await tx
-        .select({
-          id: profiles.id,
-          username: profiles.username,
-        })
-        .from(profiles)
-        .where(and(eq(profiles.id, currentUserId), isNotNull(profiles.onboardingCompletedAt)))
-        .limit(1);
+    result = await withDatabase(async (tx) => {
+      const [owner] = await getCurrentCollectionOwner(tx);
 
       if (owner === undefined) {
-        return undefined;
+        return { error: ERRORS.unauthorized };
       }
 
-      await tx.execute(sql`
-  INSERT INTO ${collections}
-    (owner_id, title, slug, description, visibility)
-  VALUES (
-    ${owner.id},
-    ${title},
-    ${slug},
-    ${description === '' ? null : description},
-    ${visibility}
-  )
-`);
-      return owner.username;
+      await tx.insert(collectionInserts).values({
+        ownerId: owner.id,
+        title,
+        slug,
+        description: description === '' ? null : description,
+        visibility,
+      });
+
+      return { username: owner.username };
     });
   } catch (error) {
     return isUniqueViolation(error) ? ERRORS.unavailable : ERRORS.save;
   }
 
-  if (username === undefined) {
-    return ERRORS.unauthorized;
+  if ('error' in result) {
+    return result.error;
   }
 
-  revalidatePath(`/${username}`);
-  redirect(`/${username}/c/${slug}`);
+  revalidatePath(`/${result.username}`);
+  redirect(`/${result.username}/c/${slug}`);
 }
 
 export async function updateCollection(
@@ -132,21 +124,9 @@ export async function updateCollection(
 
   try {
     result = await withDatabase(async (tx) => {
-      const [current] = await tx
-        .select({
-          slug: collections.slug,
-          username: profiles.username,
-        })
-        .from(collections)
-        .innerJoin(profiles, eq(collections.ownerId, profiles.id))
-        .where(
-          and(
-            eq(collections.id, collectionId),
-            eq(collections.ownerId, currentUserId),
-            isNotNull(profiles.onboardingCompletedAt),
-          ),
-        )
-        .for('update', { of: collections });
+      const [current] = await getOwnedCollectionForUpdate(tx, collectionId).where(
+        isNotNull(profiles.onboardingCompletedAt),
+      );
 
       if (current === undefined) {
         return { error: ERRORS.missing };
@@ -213,16 +193,7 @@ export async function deleteCollection(
 
   try {
     result = await withDatabase(async (tx) => {
-      const [current] = await tx
-        .select({
-          slug: collections.slug,
-          username: profiles.username,
-        })
-        .from(collections)
-        .innerJoin(profiles, eq(collections.ownerId, profiles.id))
-        .where(and(eq(collections.id, collectionId), eq(collections.ownerId, currentUserId)))
-        .for('update', { of: collections });
-
+      const [current] = await getOwnedCollectionForUpdate(tx, collectionId);
       if (current === undefined) {
         return { error: ERRORS.missing };
       }
