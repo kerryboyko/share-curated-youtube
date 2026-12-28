@@ -43,24 +43,24 @@ research, and sharing recommendations with friends.
 
 ## Technology stack
 
-| Technology | Purpose |
-| --- | --- |
-| Next.js | Application framework and server-side rendering |
-| React | User interface |
-| TypeScript | Static typing |
-| SCSS Modules | Component styling |
-| PostgreSQL | Relational database |
-| Supabase | Database hosting and authentication |
-| Drizzle ORM | Database queries and migrations |
-| Zod | Input validation |
-| Vitest | Unit and integration testing |
-| React Testing Library | Component testing |
-| PGlite | Isolated PostgreSQL testing |
-| Playwright | End-to-end testing |
-| Oxlint | Static analysis |
-| Prettier | Code formatting |
-| GitHub Actions | Continuous integration |
-| Netlify | Deployment target |
+| Technology            | Purpose                                         |
+| --------------------- | ----------------------------------------------- |
+| Next.js               | Application framework and server-side rendering |
+| React                 | User interface                                  |
+| TypeScript            | Static typing                                   |
+| SCSS Modules          | Component styling                               |
+| PostgreSQL            | Relational database                             |
+| Supabase              | Database hosting and authentication             |
+| Drizzle ORM           | Database queries and migrations                 |
+| Zod                   | Input validation                                |
+| Vitest                | Unit and integration testing                    |
+| React Testing Library | Component testing                               |
+| PGlite                | Isolated PostgreSQL testing                     |
+| Playwright            | End-to-end testing                              |
+| Oxlint                | Static analysis                                 |
+| Prettier              | Code formatting                                 |
+| GitHub Actions        | Continuous integration                          |
+| Netlify               | Deployment target                               |
 
 ## Local development
 
@@ -87,13 +87,13 @@ cp -n .env.example .env.local
 
 Configure the following variables in `.env.local`.
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable API key |
-| `SITE_URL` | Application origin |
-| `DATABASE_URL` | Restricted application database connection |
-| `MIGRATION_DATABASE_URL` | Privileged database connection for migrations |
+| Variable                               | Purpose                                       |
+| -------------------------------------- | --------------------------------------------- |
+| `NEXT_PUBLIC_SUPABASE_URL`             | Supabase project URL                          |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable API key                  |
+| `SITE_URL`                             | Application origin                            |
+| `DATABASE_URL`                         | Restricted application database connection    |
+| `MIGRATION_DATABASE_URL`               | Privileged database connection for migrations |
 
 For local development, set `SITE_URL` to `http://localhost:3000`.
 
@@ -155,15 +155,15 @@ credentials are reserved for migrations and administration.
 
 ### URL structure
 
-| Route | Purpose | Status |
-| --- | --- | --- |
-| `/` | Application entry point | Implemented |
-| `/onboarding` | New user registration | Implemented |
-| `/auth/callback` | OAuth callback | Implemented |
-| `/[username]` | Public profile | Implemented |
-| `/[username]/edit` | Edit profile | Implemented |
-| `/[username]/c/[slug]` | View collection | Planned |
-| `/[username]/c/[slug]/edit` | Edit collection | Planned |
+| Route                       | Purpose                 | Status      |
+| --------------------------- | ----------------------- | ----------- |
+| `/`                         | Application entry point | Implemented |
+| `/onboarding`               | New user registration   | Implemented |
+| `/auth/callback`            | OAuth callback          | Implemented |
+| `/[username]`               | Public profile          | Implemented |
+| `/[username]/edit`          | Edit profile            | Implemented |
+| `/[username]/c/[slug]`      | View collection         | Planned     |
+| `/[username]/c/[slug]/edit` | Edit collection         | Planned     |
 
 Changing a username changes the URLs of the user's profile and
 collections. Previously used usernames remain reserved for their
@@ -192,10 +192,10 @@ erDiagram
 ### Collection visibility
 
 | Visibility | Listed on profile | Accessible by direct URL |
-| --- | --- | --- |
-| Public | Yes | Everyone |
-| Unlisted | No | Anyone with the URL |
-| Private | No | Owner only |
+| ---------- | ----------------- | ------------------------ |
+| Public     | Yes               | Everyone                 |
+| Unlisted   | No                | Anyone with the URL      |
+| Private    | No                | Owner only               |
 
 ## Testing
 
@@ -207,17 +207,17 @@ pnpm check
 
 Individual checks can also be run independently.
 
-| Command | Purpose |
-| --- | --- |
-| `pnpm lint` | Run Oxlint |
-| `pnpm format:check` | Verify formatting |
-| `pnpm typecheck` | Check TypeScript types |
-| `pnpm test` | Run automated tests |
-| `pnpm coverage` | Generate test coverage reports |
-| `pnpm db:check` | Check migration consistency |
-| `pnpm test:db` | Run database tests |
-| `pnpm build` | Create a production build |
-| `pnpm test:e2e` | Run browser tests |
+| Command             | Purpose                        |
+| ------------------- | ------------------------------ |
+| `pnpm lint`         | Run Oxlint                     |
+| `pnpm format:check` | Verify formatting              |
+| `pnpm typecheck`    | Check TypeScript types         |
+| `pnpm test`         | Run automated tests            |
+| `pnpm coverage`     | Generate test coverage reports |
+| `pnpm db:check`     | Check migration consistency    |
+| `pnpm test:db`      | Run database tests             |
+| `pnpm build`        | Create a production build      |
+| `pnpm test:e2e`     | Run browser tests              |
 
 ### Test coverage
 

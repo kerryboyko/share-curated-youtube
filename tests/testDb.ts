@@ -4,14 +4,19 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, beforeEach, vi } from 'vitest';
 
+interface CollectionRoute {
+  username: string;
+  slug: string;
+}
+
 type TransactionCallback = (tx: Transaction) => Promise<unknown>;
 
-type WithDatabase = (run: TransactionCallback) => Promise<unknown>;
+type WithDatabase = (run: TransactionCallback, route?: CollectionRoute) => Promise<unknown>;
 
 export const db = new PGlite(); // we export this so that we can add it to different tests.
 const orm = drizzle(db);
 
-const alice = '10000000-0000-4000-8000-000000000001';
+export const alice = '10000000-0000-4000-8000-000000000001';
 export const bob = '10000000-0000-4000-8000-000000000002';
 
 let actor = alice;
@@ -53,21 +58,26 @@ afterAll(async () => {
   await db.close();
 });
 
-type Transaction = Pick<typeof orm, 'select' | 'update'> & {
+type Transaction = Pick<typeof orm, 'select' | 'insert' | 'update' | 'delete'> & {
   execute: (query: SQL) => Promise<unknown[]>;
 };
 
-export const withDatabase = vi.fn<WithDatabase>(
-  async (run: (tx: Transaction) => Promise<unknown>) =>
-    orm.transaction(async (tx) => {
-      await tx.execute(sql`set local role scy_app`);
+export const withDatabase = vi.fn<WithDatabase>(async (run, route) => {
+  const path = route === undefined ? '' : `${route.username}/c/${route.slug}`;
 
-      await tx.execute(sql`select set_config('scy.actor', ${actor}, true)`);
+  return orm.transaction(async (tx) => {
+    await tx.execute(sql`set local role scy_app`);
 
-      return run({
-        select: tx.select.bind(tx),
-        update: tx.update.bind(tx),
-        execute: async (query) => (await tx.execute(query)).rows,
-      });
-    }),
-);
+    await tx.execute(
+      sql`select set_config('scy.actor', ${actor}, true), set_config('scy.route', ${path}, true)`,
+    );
+
+    return run({
+      select: tx.select.bind(tx),
+      insert: tx.insert.bind(tx),
+      update: tx.update.bind(tx),
+      delete: tx.delete.bind(tx),
+      execute: async (query) => (await tx.execute(query)).rows,
+    });
+  });
+});

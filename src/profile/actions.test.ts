@@ -1,15 +1,15 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { bob, signInAs, withDatabase } from '../../tests/profileTestDb';
+import { bob, signInAs, withDatabase } from '../../tests/testDb';
 import { isUsernameAvailable, saveProfile } from './actions';
 import { getCurrentUserProfile } from './queries';
 
-import { db } from '../../tests/profileTestDb';
+import { db } from '../../tests/testDb';
 
 vi.mock('server-only', () => ({}));
 
-vi.mock('../db', () => import('../../tests/profileTestDb'));
+vi.mock('../db', () => import('../../tests/testDb'));
 
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn<typeof revalidatePath>(),

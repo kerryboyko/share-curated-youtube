@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { notFound } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bob, db, signInAs } from '../../../tests/profileTestDb';
+import { bob, db, signInAs } from '../../../tests/testDb';
 import { signOut } from '../actions';
 import Profile from './page';
 
@@ -21,7 +21,7 @@ Behaviour matrix
 
 vi.mock('server-only', () => ({}));
 
-vi.mock('../../db', () => import('../../../tests/profileTestDb'));
+vi.mock('../../db', () => import('../../../tests/testDb'));
 
 vi.mock('next/navigation', () => ({
   notFound: vi.fn<typeof notFound>(),
