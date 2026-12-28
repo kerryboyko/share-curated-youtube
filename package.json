@@ -16,7 +16,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm coverage && pnpm db:check && pnpm test:db",
     "check:fix": "pnpm format && pnpm lint:fix && pnpm typecheck && pnpm test && pnpm db:check && pnpm test:db",
-    "test:db": "node scripts/test-db.mjs",
+    "test:db": "node scripts/test-db.mjs && node scripts/test-usernames.mjs",
     "db:check": "drizzle-kit check",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
