@@ -32,8 +32,8 @@ export default async function Home({
   return (
     <>
       <h1>Share a collection of videos.</h1>
-      {user && <p>Signed in as {user.email}</p>}
-      {error && <p role="alert">Authentication failed. Please try again.</p>}
+      {user ? <p>Signed in as {user.email}</p> : null}
+      {error ? <p role="alert">Authentication failed. Please try again.</p> : null}
       <form action={user ? signOut : signIn}>
         <button>{user ? 'Sign out' : 'Sign in with Google'}</button>
       </form>

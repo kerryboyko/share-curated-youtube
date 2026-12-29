@@ -80,7 +80,7 @@ describe('Public profile', () => {
     expect(signOut).toHaveBeenCalledTimes(1);
   });
 
-  it('renders biography markup as plain text with line breaks intact', async () => {
+  it('strips HTML links while preserving biography text and line breaks', async () => {
     const bio = 'Screenwriter\n<a href="https://example.invalid">Portfolio</a>';
 
     await db.query("UPDATE curation.profiles SET bio = $1 WHERE username = 'alice'", [bio]);
@@ -91,8 +91,24 @@ describe('Public profile', () => {
 
     const biography = screen.getByText(/Screenwriter/);
 
-    expect(biography.textContent).toBe(bio);
-    expect(biography.style.whiteSpace).toBe('pre-wrap');
+    expect(biography.textContent).toBe('Screenwriter\nPortfolio');
+    expect(biography.querySelector('br')).not.toBeNull();
     expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  it('strips HTML links while preserving biography text and line breaks in markdown format', async () => {
+    const bio = 'Screenwriter and **computer programmer**.';
+
+    await db.query("UPDATE curation.profiles SET bio = $1 WHERE username = 'alice'", [bio]);
+
+    signInAs('');
+
+    render(await profilePage('alice'));
+
+    const biography = screen.getByText(/Screenwriter/);
+
+    expect(biography.textContent).toBe('Screenwriter and computer programmer.');
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('computer programmer').tagName).toBe('STRONG');
   });
 });

@@ -5,6 +5,7 @@ import { withDatabase } from '../../db';
 import { profiles } from '../../db/schema';
 import { currentUserId } from '../../profile/queries';
 import { signOut } from '../actions';
+import { Renderer } from '../../components/Markdown/Renderer';
 
 export default async function Profile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
@@ -27,15 +28,15 @@ export default async function Profile({ params }: { params: Promise<{ username: 
     <section style={{ overflowWrap: 'anywhere' }}>
       <h1>{profile.displayName}</h1>
       <p>@{username}</p>
-      {profile.bio && <p style={{ whiteSpace: 'pre-wrap' }}>{profile.bio}</p>}
-      {profile.isOwner && (
+      {profile.bio !== null ? <Renderer markdown={profile.bio} /> : null}
+      {profile.isOwner ? (
         <>
           <Link href={'/' + username + '/edit'}>Edit profile</Link>
           <form action={signOut}>
             <button>Sign out</button>
           </form>
         </>
-      )}
+      ) : null}
     </section>
   );
 }

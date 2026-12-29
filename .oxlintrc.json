@@ -1,6 +1,7 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["eslint", "typescript", "react", "nextjs", "jsx-a11y", "unicorn", "oxc", "vitest"],
+  "jsPlugins": ["./scripts/oxlint-jsx.mjs"],
   "categories": {
     "correctness": "error",
     "suspicious": "warn",
@@ -16,7 +17,8 @@
     "typescript/consistent-type-imports": "error",
     "react/rules-of-hooks": "error",
     "react/exhaustive-deps": "warn",
-    "react/react-in-jsx-scope": "off"
+    "react/react-in-jsx-scope": "off",
+    "scy/prefer-jsx-ternary": "error"
   },
   "ignorePatterns": [
     ".next/**",

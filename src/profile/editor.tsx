@@ -11,6 +11,7 @@ import {
 import type { ZodSafeParseResult } from 'zod';
 import { isUsernameAvailable, saveProfile } from './actions';
 import { usernameSchema } from './validation';
+import { MarkdownEditor } from '../components/Markdown/Editor';
 import styles from './editor.module.scss';
 
 interface InitialProfileData {
@@ -27,6 +28,7 @@ interface AvailabilityResult {
 
 interface EditorState {
   name: string;
+  bio: string;
   candidate: string | undefined;
   usernameChanged: boolean;
   availabilityChecked: boolean;
@@ -36,13 +38,16 @@ interface EditorState {
   busy: boolean;
   handleSubmit: SubmitEventHandler<HTMLFormElement>;
   handleUsernameChange: ChangeEventHandler<HTMLInputElement>;
+  handleBioChange: (value: string) => void;
 }
 
 function useEditor({
   username,
   editing,
-}: Pick<InitialProfileData, 'username' | 'editing'>): EditorState {
+  bio: initialBio,
+}: Pick<InitialProfileData, 'username' | 'editing' | 'bio'>): EditorState {
   const [name, setName] = useState(editing ? username : '');
+  const [bio, setBio] = useState(initialBio ?? '');
   const parsed = usernameSchema.safeParse(name);
   const candidate = parsed.data;
   const usernameChanged = editing && Boolean(candidate) && candidate !== username;
@@ -50,6 +55,15 @@ function useEditor({
   const [error, setError] = useState('');
   const [busy, start] = useTransition();
   const usernameToCheck = candidate && candidate !== username ? candidate : '';
+
+  const handleBioChange = useCallback(
+    (value: string) => {
+      setBio(value);
+      setError('');
+    },
+    [setBio, setError],
+  );
+
   useEffect(() => {
     if (!usernameToCheck) {
       return;
@@ -113,6 +127,7 @@ function useEditor({
 
   return {
     name,
+    bio,
     candidate,
     usernameChanged,
     availabilityChecked,
@@ -122,6 +137,7 @@ function useEditor({
     busy,
     handleSubmit,
     handleUsernameChange,
+    handleBioChange,
   };
 }
 
@@ -129,6 +145,7 @@ export function Editor({ initial }: { initial: InitialProfileData }) {
   const { username, editing } = initial;
   const {
     name,
+    bio,
     candidate,
     usernameChanged,
     availabilityChecked,
@@ -138,6 +155,7 @@ export function Editor({ initial }: { initial: InitialProfileData }) {
     busy,
     handleSubmit,
     handleUsernameChange,
+    handleBioChange,
   } = useEditor(initial);
   return (
     <>
@@ -163,12 +181,12 @@ export function Editor({ initial }: { initial: InitialProfileData }) {
                 candidate +
                 (availabilityChecked ? (result?.ok ? ' · Available' : ' · Unavailable') : '')}
         </small>
-        {usernameChanged && (
+        {usernameChanged ? (
           <aside>
             Your profile and all collection links will move from <b>/{username}</b> to{' '}
             <b>/{candidate}</b>. Old links won’t redirect. You can switch back later.
           </aside>
-        )}
+        ) : null}
         <label>
           Display name
           <input
@@ -178,15 +196,17 @@ export function Editor({ initial }: { initial: InitialProfileData }) {
             maxLength={100}
           />
         </label>
-        <label>
-          Biography (optional)
-          <textarea name="bio" rows={4} maxLength={1000} defaultValue={initial.bio ?? ''} />
-        </label>
-        {error && <p role="alert">{error}</p>}
+        <MarkdownEditor
+          name="bio"
+          label="Biography (optional)"
+          value={bio}
+          onChange={handleBioChange}
+        />
+        {error ? <p role="alert">{error}</p> : null}
         <button disabled={busy || !candidate || Boolean(availabilityChecked && !result?.ok)}>
           {busy ? 'Saving…' : usernameChanged ? 'Change username' : 'Save profile'}
         </button>
-        {editing && <a href={'/' + username}>Cancel</a>}
+        {editing ? <a href={'/' + username}>Cancel</a> : null}
       </form>
     </>
   );
