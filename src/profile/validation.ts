@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { markdownSchema } from '../utils/markdown';
 
 const reserved = new Set([
   'admin',
@@ -28,5 +29,5 @@ export const usernameSchema = z
 export const profileSchema = z.object({
   username: usernameSchema,
   displayName: z.string().trim().min(1, 'Enter a display name.').max(100),
-  bio: z.string().trim().max(1000),
+  bio: markdownSchema,
 });

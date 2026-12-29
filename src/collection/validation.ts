@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { markdownSchema } from '../utils/markdown';
 
 export const collectionSlugSchema = z
   .string()
@@ -17,11 +18,7 @@ export const collectionSchema = z.object({
     .min(1, 'Enter a collection title.')
     .max(150, 'Collection titles cannot exceed 150 characters.'),
   slug: collectionSlugSchema,
-  description: z
-    .string()
-    .trim()
-    .max(5000, 'Descriptions cannot exceed 5,000 characters.')
-    .default(''),
+  description: markdownSchema.default(''),
   visibility: collectionVisibilitySchema.default('private'),
 });
 

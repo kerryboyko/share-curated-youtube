@@ -5,6 +5,7 @@ import {
   collectionVisibilitySchema,
   generateCollectionSlug,
 } from './validation';
+import { MARKDOWN_MAX_LENGTH } from '../utils/markdown';
 
 describe('collectionSlugSchema', () => {
   it.each([
@@ -90,7 +91,7 @@ describe('collectionSchema', () => {
     });
   });
 
-  it('trims surrounding whitespace', () => {
+  it('trims the title while preserving Markdown whitespace', () => {
     expect(
       collectionSchema.parse({
         ...validCollection,
@@ -99,7 +100,7 @@ describe('collectionSchema', () => {
       }),
     ).toMatchObject({
       title: 'Screenwriting',
-      description: 'Writing resources.',
+      description: '  Writing resources.  ',
     });
   });
 
@@ -129,13 +130,19 @@ describe('collectionSchema', () => {
 
   it('accepts a 5,000-character description', () => {
     expect(
-      collectionSchema.safeParse({ ...validCollection, description: 'a'.repeat(5000) }).success,
+      collectionSchema.safeParse({
+        ...validCollection,
+        description: 'a'.repeat(MARKDOWN_MAX_LENGTH),
+      }).success,
     ).toBe(true);
   });
 
   it('rejects a description exceeding 5,000 characters', () => {
     expect(
-      collectionSchema.safeParse({ ...validCollection, description: 'a'.repeat(5001) }).success,
+      collectionSchema.safeParse({
+        ...validCollection,
+        description: 'a'.repeat(MARKDOWN_MAX_LENGTH + 1),
+      }).success,
     ).toBe(false);
   });
 
