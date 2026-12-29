@@ -670,4 +670,61 @@ describe('collection editor', () => {
       expect(deleteCollection).not.toHaveBeenCalled();
     });
   });
+  describe('Concurrent collection operations', () => {
+    it('prevents deletion while saving changes', async () => {
+      const pending = Promise.withResolvers<string>();
+
+      vi.mocked(updateCollection).mockReturnValueOnce(pending.promise);
+
+      render(<CollectionEditor username={username} collection={existing} />);
+
+      openDeletionForm();
+      confirmation(existing.slug);
+
+      expect(deleteButton().disabled).toBe(false);
+
+      await submit();
+
+      expect(submitButton().textContent).toBe('Saving…');
+      expect(deleteButton().disabled).toBe(true);
+      expect(deleteButton().textContent).toBe('Permanently delete collection');
+
+      await submitDeletion();
+
+      expect(deleteCollection).not.toHaveBeenCalled();
+
+      await act(async () => {
+        pending.resolve('');
+      });
+
+      expect(deleteButton().disabled).toBe(false);
+    });
+
+    it('prevents saving changes while deleting', async () => {
+      const pending = Promise.withResolvers<string>();
+
+      vi.mocked(deleteCollection).mockReturnValueOnce(pending.promise);
+
+      render(<CollectionEditor username={username} collection={existing} />);
+
+      openDeletionForm();
+      confirmation(existing.slug);
+
+      await submitDeletion();
+
+      expect(deleteButton().textContent).toBe('Deleting…');
+      expect(submitButton().disabled).toBe(true);
+      expect(submitButton().textContent).toBe('Save changes');
+
+      await submit();
+
+      expect(updateCollection).not.toHaveBeenCalled();
+
+      await act(async () => {
+        pending.resolve('');
+      });
+
+      expect(submitButton().disabled).toBe(false);
+    });
+  });
 });

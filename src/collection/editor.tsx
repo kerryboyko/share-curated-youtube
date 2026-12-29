@@ -3,6 +3,7 @@
 import {
   type ChangeEventHandler,
   type SubmitEventHandler,
+  type TransitionStartFunction,
   useCallback,
   useEffect,
   useState,
@@ -50,7 +51,10 @@ interface EditorState {
   slugChanged: boolean;
   slugError: string;
   availability: boolean | undefined;
+  saving: boolean;
+  deleting: boolean;
   busy: boolean;
+  startDeletion: TransitionStartFunction;
   error: string;
   handleTitleChange: ChangeEventHandler<HTMLInputElement>;
   handleSlugChange: ChangeEventHandler<HTMLInputElement>;
@@ -65,8 +69,9 @@ function useCollectionEditor(collection?: CollectionData): EditorState {
   const [manualSlug, setManualSlug] = useState(collection !== undefined);
   const [result, setResult] = useState<AvailabilityResult>();
   const [error, setError] = useState('');
-  const [busy, start] = useTransition();
-
+  const [saving, startSaving] = useTransition();
+  const [deleting, startDeletion] = useTransition();
+  const busy = saving || deleting;
   const parsed = collectionSlugSchema.safeParse(slug);
   const candidate = parsed.data;
 
@@ -154,7 +159,7 @@ function useCollectionEditor(collection?: CollectionData): EditorState {
         data.set('confirmed', candidate);
       }
 
-      start(async () => {
+      startSaving(async () => {
         if (collection === undefined) {
           setError(await createCollection(data));
         } else {
@@ -162,7 +167,7 @@ function useCollectionEditor(collection?: CollectionData): EditorState {
         }
       });
     },
-    [availability, busy, candidate, collection, slugChanged, title, start],
+    [availability, busy, candidate, collection, slugChanged, title, startSaving],
   );
 
   return {
@@ -173,7 +178,10 @@ function useCollectionEditor(collection?: CollectionData): EditorState {
     slugChanged,
     slugError,
     availability,
+    saving,
+    deleting,
     busy,
+    startDeletion,
     error,
     handleTitleChange,
     handleSlugChange,
@@ -182,10 +190,15 @@ function useCollectionEditor(collection?: CollectionData): EditorState {
   };
 }
 
-function DeleteCollection({ collection }: { collection: CollectionData }) {
+interface DeleteCollectionProps {
+  collection: CollectionData;
+  busy: boolean;
+  deleting: boolean;
+  startDeletion: TransitionStartFunction;
+}
+function DeleteCollection({ collection, busy, deleting, startDeletion }: DeleteCollectionProps) {
   const [confirmation, setConfirmation] = useState('');
   const [error, setError] = useState('');
-  const [busy, start] = useTransition();
 
   const handleSubmit = useCallback<SubmitEventHandler<HTMLFormElement>>(
     (event) => {
@@ -195,13 +208,12 @@ function DeleteCollection({ collection }: { collection: CollectionData }) {
         return;
       }
 
-      start(async () => {
+      startDeletion(async () => {
         setError(await deleteCollection(collection.id, confirmation));
       });
     },
-    [busy, collection.id, collection.slug, confirmation, start],
+    [busy, collection.id, collection.slug, confirmation, startDeletion],
   );
-
   return (
     <details>
       <summary>Delete collection</summary>
@@ -235,7 +247,7 @@ function DeleteCollection({ collection }: { collection: CollectionData }) {
         {error !== '' ? <p role="alert">{error}</p> : null}
 
         <button type="submit" disabled={busy || confirmation !== collection.slug}>
-          {busy ? 'Deleting…' : 'Permanently delete collection'}
+          {deleting ? 'Deleting…' : 'Permanently delete collection'}
         </button>
       </form>
     </details>
@@ -251,7 +263,10 @@ export function CollectionEditor({ username, collection }: CollectionEditorProps
     slugChanged,
     slugError,
     availability,
+    saving,
+    deleting,
     busy,
+    startDeletion,
     error,
     handleTitleChange,
     handleSlugChange,
@@ -269,7 +284,6 @@ export function CollectionEditor({ username, collection }: CollectionEditorProps
   return (
     <>
       <h1>{editing ? 'Edit collection' : 'Create collection'}</h1>
-
       <form onSubmit={handleSubmit}>
         <label>
           Collection title
@@ -332,13 +346,19 @@ export function CollectionEditor({ username, collection }: CollectionEditorProps
         {error !== '' ? <p role="alert">{error}</p> : null}
 
         <button type="submit" disabled={submitDisabled}>
-          {busy ? 'Saving…' : editing ? 'Save changes' : 'Create collection'}
+          {saving ? 'Saving…' : editing ? 'Save changes' : 'Create collection'}
         </button>
 
         <a href={cancelUrl}>Cancel</a>
       </form>
-
-      {collection !== undefined ? <DeleteCollection collection={collection} /> : null}
+      {collection !== undefined ? (
+        <DeleteCollection
+          collection={collection}
+          busy={busy}
+          deleting={deleting}
+          startDeletion={startDeletion}
+        />
+      ) : null}{' '}
     </>
   );
 }
