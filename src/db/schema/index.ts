@@ -81,6 +81,8 @@ export const videos = curation
       channelName: text('channel_name'),
       thumbnailUrl: text('thumbnail_url'),
       durationSeconds: integer('duration_seconds'),
+      metadataFetchedAt: timestamp('metadata_fetched_at', { withTimezone: true }),
+      metadataCheckedAt: timestamp('metadata_checked_at', { withTimezone: true }),
       ...dates(),
     },
     (t) => [

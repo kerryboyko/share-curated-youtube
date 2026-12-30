@@ -1,0 +1,2 @@
+ALTER TABLE "curation"."videos" ADD COLUMN "metadata_fetched_at" timestamp with time zone;--> statement-breakpoint
+ALTER TABLE "curation"."videos" ADD COLUMN "metadata_checked_at" timestamp with time zone;

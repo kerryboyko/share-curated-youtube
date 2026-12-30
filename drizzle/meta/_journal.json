@@ -22,6 +22,20 @@
       "when": 1798339517746,
       "tag": "0002_username_history",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798616683651,
+      "tag": "0003_video_metadata_cache",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798617182735,
+      "tag": "0004_video_metadata_functions",
+      "breakpoints": true
     }
   ]
 }
