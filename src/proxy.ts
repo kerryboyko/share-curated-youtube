@@ -32,4 +32,15 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ['/', '/auth/callback', '/:username', '/:username/edit'] };
+export const config = {
+  matcher: [
+    '/',
+    '/auth/callback',
+    '/onboarding',
+    '/:username',
+    '/:username/edit',
+    '/:username/create-collection',
+    '/:username/c/:slug',
+    '/:username/c/:slug/edit',
+  ],
+};

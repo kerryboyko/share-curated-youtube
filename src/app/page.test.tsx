@@ -3,7 +3,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { redirect } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { settings } from '../config';
+import { settings } from '@/config';
 import { signIn, signOut } from './actions';
 import Home from './page';
 
@@ -15,15 +15,15 @@ const mocks = vi.hoisted(() => ({
   getCurrentUserProfile: vi.fn<() => Promise<Profile | undefined>>(),
 }));
 
-vi.mock('../server', () => ({
+vi.mock('@/server', () => ({
   authClient: async () => ({ auth: { getClaims: mocks.getClaims } }),
 }));
 
-vi.mock('../profile/queries', () => ({
+vi.mock('@/profile/queries', () => ({
   getCurrentUserProfile: mocks.getCurrentUserProfile,
 }));
 
-vi.mock('../config', () => ({
+vi.mock('@/config', () => ({
   settings: vi.fn<typeof settings>(),
 }));
 

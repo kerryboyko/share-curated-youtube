@@ -4,10 +4,10 @@ import { and, eq, isNotNull, notExists } from 'drizzle-orm';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
-import { withDatabase } from '../db';
-import { collections, profiles } from '../db/schema';
-import { collectionInserts } from '../db/inserts';
-import { currentUserId } from '../profile/queries';
+import { withDatabase } from '@/db';
+import { collections, profiles } from '@/db/schema';
+import { collectionInserts } from '@/db/inserts';
+import { currentUserId } from '@/profile/queries';
 import { collectionSchema, collectionSlugSchema } from './validation';
 import { getCurrentCollectionOwner, getOwnedCollectionForUpdate } from './queries';
 

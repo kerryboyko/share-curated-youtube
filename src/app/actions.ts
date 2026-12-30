@@ -1,7 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { authClient } from '../server';
+import { authClient } from '@/server';
 
 export async function signIn() {
   const client = await authClient();

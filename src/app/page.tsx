@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation';
-import { getCurrentUserProfile } from '../profile/queries';
-import { settings } from '../config';
-import { authClient } from '../server';
+import { getCurrentUserProfile } from '@/profile/queries';
+import { settings } from '@/config';
+import { authClient } from '@/server';
 import { signIn, signOut } from './actions';
 
 export const dynamic = 'force-dynamic';

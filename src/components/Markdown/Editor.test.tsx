@@ -2,10 +2,10 @@
 
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sanitizeMarkdown } from '../../utils/sanitizeMarkdown';
+import { sanitizeMarkdown } from '@/utils/sanitizeMarkdown';
 import { MarkdownEditor } from './Editor';
 
-vi.mock('../../utils/sanitizeMarkdown', () => ({
+vi.mock('@/utils/sanitizeMarkdown', () => ({
   sanitizeMarkdown: vi.fn<typeof sanitizeMarkdown>(),
 }));
 

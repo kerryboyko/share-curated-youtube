@@ -1,6 +1,6 @@
 import { notFound, redirect } from 'next/navigation';
-import { getCurrentUserProfile } from '../../../profile/queries';
-import { Editor } from '../../../profile/editor';
+import { getCurrentUserProfile } from '@/profile/queries';
+import { Editor } from '@/profile/editor';
 
 export default async function EditProfile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;

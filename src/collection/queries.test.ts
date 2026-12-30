@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { alice, bob, db, signInAs, withDatabase } from '../../tests/testDb';
+import { alice, bob, db, signInAs, withDatabase } from '@tests/testDb';
 import { getCollection, getCurrentUserCollections, getPublicCollections } from './queries';
 
 vi.mock('server-only', () => ({}));
 
-vi.mock('../db', () => import('../../tests/testDb'));
+vi.mock('@/db', () => import('@tests/testDb'));
 
 beforeEach(async () => {
   vi.clearAllMocks();

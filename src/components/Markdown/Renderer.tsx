@@ -1,7 +1,7 @@
 import Markdown from 'react-markdown';
 import remarkBreaks from 'remark-breaks';
 import remarkGfm from 'remark-gfm';
-import { sanitizeMarkdown } from '../../utils/sanitizeMarkdown';
+import { sanitizeMarkdown } from '@/utils/sanitizeMarkdown';
 
 const allowedElements = [
   'p',

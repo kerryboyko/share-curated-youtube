@@ -1,14 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import {
-  alice,
-  bob,
-  db,
-  signInAs,
-  suppressCollectionMutation,
-  withDatabase,
-} from '../../tests/testDb';
+import { alice, bob, db, signInAs, suppressCollectionMutation, withDatabase } from '@tests/testDb';
 
 import {
   createCollection,
@@ -20,7 +13,7 @@ import { getCollection, getCurrentUserCollections } from './queries';
 
 vi.mock('server-only', () => ({}));
 
-vi.mock('../db', () => import('../../tests/testDb'));
+vi.mock('@/db', () => import('@tests/testDb'));
 
 vi.mock('next/cache', () => ({
   revalidatePath: vi.fn<typeof revalidatePath>(),

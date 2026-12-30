@@ -5,7 +5,7 @@ import {
   collectionVisibilitySchema,
   generateCollectionSlug,
 } from './validation';
-import { MARKDOWN_MAX_LENGTH } from '../utils/markdown';
+import { MARKDOWN_MAX_LENGTH } from '@/utils/markdown';
 
 describe('collectionSlugSchema', () => {
   it.each([

@@ -2,8 +2,8 @@
 import { and, eq, sql } from 'drizzle-orm';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { withDatabase } from '../db';
-import { profiles } from '../db/schema';
+import { withDatabase } from '@/db';
+import { profiles } from '@/db/schema';
 import { usernameSchema, profileSchema } from './validation';
 import { currentUserId } from './queries';
 

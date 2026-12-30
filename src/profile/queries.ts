@@ -1,8 +1,8 @@
 import 'server-only';
 
 import { eq, sql } from 'drizzle-orm';
-import { withDatabase } from '../db';
-import { profiles } from '../db/schema';
+import { withDatabase } from '@/db';
+import { profiles } from '@/db/schema';
 
 export const currentUserId = sql<string>`curation.actor()`;
 

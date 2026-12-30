@@ -1,8 +1,8 @@
 'use client';
 
 import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { MARKDOWN_MAX_LENGTH } from '../../utils/markdown';
-import { sanitizeMarkdown } from '../../utils/sanitizeMarkdown';
+import { MARKDOWN_MAX_LENGTH } from '@/utils/markdown';
+import { sanitizeMarkdown } from '@/utils/sanitizeMarkdown';
 import { Renderer } from './Renderer';
 import styles from './Markdown.module.scss';
 

@@ -1,11 +1,11 @@
 import { eq, sql } from 'drizzle-orm';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { withDatabase } from '../../db';
-import { profiles } from '../../db/schema';
-import { currentUserId } from '../../profile/queries';
-import { signOut } from '../actions';
-import { Renderer } from '../../components/Markdown/Renderer';
+import { withDatabase } from '@/db';
+import { profiles } from '@/db/schema';
+import { currentUserId } from '@/profile/queries';
+import { signOut } from '@/app/actions';
+import { Renderer } from '@/components/Markdown/Renderer';
 
 export default async function Profile({ params }: { params: Promise<{ username: string }> }) {
   const { username } = await params;
@@ -31,7 +31,10 @@ export default async function Profile({ params }: { params: Promise<{ username: 
       {profile.bio !== null ? <Renderer markdown={profile.bio} /> : null}
       {profile.isOwner ? (
         <>
-          <Link href={'/' + username + '/edit'}>Edit profile</Link>
+          <Link href={`/${username}/edit`}>Edit profile</Link>
+
+          <Link href={`/${username}/create-collection`}>Create collection</Link>
+
           <form action={signOut}>
             <button>Sign out</button>
           </form>

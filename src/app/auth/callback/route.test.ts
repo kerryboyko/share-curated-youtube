@@ -1,8 +1,8 @@
 import { AuthError } from '@supabase/supabase-js';
 import { redirect } from 'next/navigation';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { settings } from '../../../config';
-import type { authClient } from '../../../server';
+import { settings } from '@/config';
+import type { authClient } from '@/server';
 import { GET } from './route';
 
 type Auth = Awaited<ReturnType<typeof authClient>>['auth'];
@@ -13,11 +13,11 @@ const exchangeCodeForSession = vi.hoisted(() =>
   vi.fn<(...args: Parameters<Exchange>) => Promise<Result>>(),
 );
 
-vi.mock('../../../server', () => ({
+vi.mock('@/server', () => ({
   authClient: async () => ({ auth: { exchangeCodeForSession } }),
 }));
 
-vi.mock('../../../config', () => ({
+vi.mock('@/config', () => ({
   settings: vi.fn<typeof settings>(),
 }));
 

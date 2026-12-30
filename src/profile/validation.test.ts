@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { usernameSchema, profileSchema } from './validation';
-import { MARKDOWN_MAX_LENGTH } from '../utils/markdown';
+import { MARKDOWN_MAX_LENGTH } from '@/utils/markdown';
 
 test('normalizes handles and rejects reserved names', () => {
   expect(usernameSchema.parse(' Kerry_Ann ')).toBe('kerry_ann');

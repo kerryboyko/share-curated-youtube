@@ -11,7 +11,7 @@ import {
 import type { ZodSafeParseResult } from 'zod';
 import { isUsernameAvailable, saveProfile } from './actions';
 import { usernameSchema } from './validation';
-import { MarkdownEditor } from '../components/Markdown/Editor';
+import { MarkdownEditor } from '@/components/Markdown/Editor';
 import styles from './editor.module.scss';
 
 interface InitialProfileData {

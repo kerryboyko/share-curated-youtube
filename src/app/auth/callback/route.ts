@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
-import { authClient } from '../../../server';
-import { settings } from '../../../config';
+import { authClient } from '@/server';
+import { settings } from '@/config';
 
 export async function GET(request: Request) {
   const code = new URL(request.url).searchParams.get('code');

@@ -3,8 +3,8 @@
 import { cleanup, render } from '@testing-library/react';
 import { notFound, redirect } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Editor } from '../../../profile/editor';
-import type { getCurrentUserProfile } from '../../../profile/queries';
+import { Editor } from '@/profile/editor';
+import type { getCurrentUserProfile } from '@/profile/queries';
 import EditProfile from './page';
 
 type Profile = Pick<
@@ -14,11 +14,11 @@ type Profile = Pick<
 
 const loadProfile = vi.hoisted(() => vi.fn<() => Promise<Profile | undefined>>());
 
-vi.mock('../../../profile/queries', () => ({
+vi.mock('@/profile/queries', () => ({
   getCurrentUserProfile: loadProfile,
 }));
 
-vi.mock('../../../profile/editor', () => ({
+vi.mock('@/profile/editor', () => ({
   Editor: vi.fn<typeof Editor>(() => <div />),
 }));
 

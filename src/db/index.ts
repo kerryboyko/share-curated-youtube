@@ -2,7 +2,7 @@ import 'server-only';
 import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
-import { authClient } from '../server';
+import { authClient } from '@/server';
 import * as schema from './schema';
 
 export type DatabaseTransaction = Parameters<

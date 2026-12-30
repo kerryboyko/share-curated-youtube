@@ -1,10 +1,10 @@
 import 'server-only';
 
 import { and, asc, desc, eq, isNotNull, sql } from 'drizzle-orm';
-import { withDatabase } from '../db';
-import { collections, profiles } from '../db/schema';
-import { currentUserId } from '../profile/queries';
-import type { DatabaseTransaction } from '../db';
+import { withDatabase } from '@/db';
+import { collections, profiles } from '@/db/schema';
+import { currentUserId } from '@/profile/queries';
+import type { DatabaseTransaction } from '@/db';
 
 const collectionFields = {
   id: collections.id,

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { markdownSchema } from '../utils/markdown';
+import { markdownSchema } from '@/utils/markdown';
 
 export const collectionSlugSchema = z
   .string()

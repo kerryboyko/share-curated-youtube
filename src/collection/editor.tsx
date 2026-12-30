@@ -10,7 +10,7 @@ import {
   useTransition,
 } from 'react';
 
-import { MarkdownEditor } from '../components/Markdown/Editor';
+import { MarkdownEditor } from '@/components/Markdown/Editor';
 
 import {
   createCollection,

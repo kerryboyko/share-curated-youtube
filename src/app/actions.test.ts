@@ -1,7 +1,7 @@
 import { AuthError } from '@supabase/supabase-js';
 import { redirect } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { authClient } from '../server';
+import type { authClient } from '@/server';
 import { signIn, signOut } from './actions';
 
 type Auth = Awaited<ReturnType<typeof authClient>>['auth'];
@@ -11,7 +11,7 @@ const auth = vi.hoisted(() => ({
   signOut: vi.fn<Auth['signOut']>(),
 }));
 
-vi.mock('../server', () => ({
+vi.mock('@/server', () => ({
   authClient: async () => ({ auth }),
 }));
 

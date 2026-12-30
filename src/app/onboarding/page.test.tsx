@@ -3,9 +3,9 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { redirect } from 'next/navigation';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { Editor } from '../../profile/editor';
-import type { getCurrentUserProfile } from '../../profile/queries';
-import { signOut } from '../actions';
+import { Editor } from '@/profile/editor';
+import type { getCurrentUserProfile } from '@/profile/queries';
+import { signOut } from '@/app/actions';
 import Onboarding from './page';
 
 type Profile = Pick<
@@ -15,15 +15,15 @@ type Profile = Pick<
 
 const loadProfile = vi.hoisted(() => vi.fn<() => Promise<Profile | undefined>>());
 
-vi.mock('../../profile/queries', () => ({
+vi.mock('@/profile/queries', () => ({
   getCurrentUserProfile: loadProfile,
 }));
 
-vi.mock('../../profile/editor', () => ({
+vi.mock('@/profile/editor', () => ({
   Editor: vi.fn<typeof Editor>(() => <div />),
 }));
 
-vi.mock('../actions', () => ({
+vi.mock('@/app/actions', () => ({
   signOut: vi.fn<typeof signOut>(),
 }));
 

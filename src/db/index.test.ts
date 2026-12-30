@@ -21,7 +21,7 @@ const connect = vi.fn<(url: string, options: Record<string, unknown>) => void>()
 
 vi.mock('server-only', () => ({}));
 
-vi.mock('../server', () => ({
+vi.mock('@/server', () => ({
   authClient: async () => ({ auth: { getClaims } }),
 }));
 

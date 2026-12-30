@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import * as sanitizer from '../../utils/sanitizeMarkdown';
+import * as sanitizer from '@/utils/sanitizeMarkdown';
 import { Renderer } from './Renderer';
 
 function render(markdown: string): string {

@@ -1,4 +1,4 @@
-import styles from '../App.module.scss';
+import styles from '@/App.module.scss';
 
 export const metadata = { title: 'Share Curated YouTube' };
 
