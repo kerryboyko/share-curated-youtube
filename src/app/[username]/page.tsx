@@ -6,9 +6,17 @@ import { profiles } from '@/db/schema';
 import { currentUserId } from '@/profile/queries';
 import { signOut } from '@/app/actions';
 import { Renderer } from '@/components/Markdown/Renderer';
+import { CollectionList } from '@/collection/list';
+import { getPublicCollections } from '@/collection/queries';
 
-export default async function Profile({ params }: { params: Promise<{ username: string }> }) {
+interface ProfilePageProps {
+  params: Promise<{ username: string }>;
+}
+
+export default async function Profile({ params }: ProfilePageProps) {
   const { username } = await params;
+
+  // TODO: REFACTOR: Eventually, we'll extract that profile lookup into src/profile/queries.ts as getPublicProfile().
   const [profile] = await withDatabase((tx) =>
     tx
       .select({
@@ -24,22 +32,39 @@ export default async function Profile({ params }: { params: Promise<{ username: 
   if (profile === undefined || profile.onboardingCompletedAt === null) {
     notFound();
   }
+
+  const publicCollections = await getPublicCollections(username);
+
   return (
-    <section style={{ overflowWrap: 'anywhere' }}>
-      <h1>{profile.displayName}</h1>
-      <p>@{username}</p>
-      {profile.bio !== null ? <Renderer markdown={profile.bio} /> : null}
-      {profile.isOwner ? (
-        <>
-          <Link href={`/${username}/edit`}>Edit profile</Link>
+    <>
+      <section style={{ overflowWrap: 'anywhere' }}>
+        <h1>{profile.displayName}</h1>
 
-          <Link href={`/${username}/create-collection`}>Create collection</Link>
+        <p>@{username}</p>
 
-          <form action={signOut}>
-            <button>Sign out</button>
-          </form>
-        </>
-      ) : null}
-    </section>
+        {profile.bio !== null ? <Renderer markdown={profile.bio} /> : null}
+
+        {profile.isOwner ? (
+          <>
+            <nav aria-label="Profile management">
+              <Link href={`/${username}/edit`}>Edit profile</Link>
+
+              <Link href={`/${username}/create-collection`}>Create collection</Link>
+
+              <Link href={`/${username}/collections`}>Manage collections</Link>
+
+              <form action={signOut}>
+                <button>Sign out</button>
+              </form>
+            </nav>
+          </>
+        ) : null}
+      </section>
+      <section aria-labelledby="public-collections">
+        <h2 id="public-collections">Collections</h2>
+
+        <CollectionList username={username} collections={publicCollections} />
+      </section>
+    </>
   );
 }

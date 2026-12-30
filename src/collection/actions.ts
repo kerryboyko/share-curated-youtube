@@ -100,6 +100,8 @@ export async function createCollection(form: FormData): Promise<string> {
   }
 
   revalidatePath(`/${result.username}`);
+  revalidatePath(`/${result.username}/collections`);
+
   redirect(`/${result.username}/c/${slug}`);
 }
 
@@ -172,6 +174,7 @@ export async function updateCollection(
   }
 
   revalidatePath(`/${result.username}`);
+  revalidatePath(`/${result.username}/collections`);
   revalidatePath(`/${result.username}/c/${previousSlug}`);
 
   if (previousSlug !== slug) {
@@ -222,7 +225,8 @@ export async function deleteCollection(
   }
 
   revalidatePath(`/${result.username}`);
+  revalidatePath(`/${result.username}/collections`);
   revalidatePath(`/${result.username}/c/${result.slug}`);
 
-  redirect(`/${result.username}`);
+  redirect(`/${result.username}/collections`);
 }

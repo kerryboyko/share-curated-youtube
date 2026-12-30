@@ -40,6 +40,7 @@ export const config = {
     '/:username',
     '/:username/edit',
     '/:username/create-collection',
+    '/:username/collections',
     '/:username/c/:slug',
     '/:username/c/:slug/edit',
   ],

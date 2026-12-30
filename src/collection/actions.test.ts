@@ -163,7 +163,8 @@ describe('createCollection', () => {
       isOwner: true,
     });
 
-    expect(revalidatePath).toHaveBeenCalledExactlyOnceWith('/alice');
+    expect(revalidatePath).toHaveBeenCalledWith('/alice');
+    expect(revalidatePath).toHaveBeenCalledWith('/alice/collections');
     expect(redirect).toHaveBeenCalledExactlyOnceWith('/alice/c/film-studies');
   });
 
@@ -512,7 +513,7 @@ describe('deleteCollection', () => {
 
     expect(revalidatePath).toHaveBeenCalledWith('/alice');
     expect(revalidatePath).toHaveBeenCalledWith('/alice/c/screenwriting');
-    expect(redirect).toHaveBeenCalledExactlyOnceWith('/alice');
+    expect(redirect).toHaveBeenCalledExactlyOnceWith('/alice/collections');
   });
 
   it('deletes a private collection', async () => {
