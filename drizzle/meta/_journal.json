@@ -36,6 +36,13 @@
       "when": 1798617182735,
       "tag": "0004_video_metadata_functions",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798701586849,
+      "tag": "0005_restrict_video_inserts",
+      "breakpoints": true
     }
   ]
 }

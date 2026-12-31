@@ -72,11 +72,17 @@ export const collections = curation
   )
   .enableRLS();
 
+export function videoWriteColumns() {
+  return {
+    youtubeId: text('youtube_id').primaryKey(),
+  };
+}
+
 export const videos = curation
   .table(
     'videos',
     {
-      youtubeId: text('youtube_id').primaryKey(),
+      ...videoWriteColumns(),
       title: text('title'),
       channelName: text('channel_name'),
       thumbnailUrl: text('thumbnail_url'),
@@ -92,20 +98,26 @@ export const videos = curation
   )
   .enableRLS();
 
+export function collectionVideoWriteColumns() {
+  return {
+    collectionId: uuid('collection_id')
+      .notNull()
+      .references(() => collections.id, { onDelete: 'cascade' }),
+    youtubeId: text('youtube_id')
+      .notNull()
+      .references(() => videos.youtubeId),
+    commentary: text('commentary'),
+    position: integer('position').notNull(),
+    startSeconds: integer('start_seconds'),
+    endSeconds: integer('end_seconds'),
+  };
+}
+
 export const collectionVideos = curation
   .table(
     'collection_videos',
     {
-      collectionId: uuid('collection_id')
-        .notNull()
-        .references(() => collections.id, { onDelete: 'cascade' }),
-      youtubeId: text('youtube_id')
-        .notNull()
-        .references(() => videos.youtubeId),
-      commentary: text('commentary'),
-      position: integer('position').notNull(),
-      startSeconds: integer('start_seconds'),
-      endSeconds: integer('end_seconds'),
+      ...collectionVideoWriteColumns(),
       ...dates(),
     },
     (t) => [

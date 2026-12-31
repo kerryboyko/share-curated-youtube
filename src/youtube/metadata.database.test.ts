@@ -516,4 +516,61 @@ describe('Video metadata permissions', () => {
       });
     },
   );
+
+  it('allows the application to insert a video ID', async () => {
+    const newVideoId = 'ABCDEFGHIJK';
+
+    await withDatabase(async (tx) => {
+      await tx.execute(sql`
+      INSERT INTO curation.videos (youtube_id)
+      VALUES (${newVideoId})
+    `);
+    });
+
+    expect(await getStoredMetadata(newVideoId)).toEqual({
+      title: null,
+      channelName: null,
+      thumbnailUrl: null,
+      metadataFetchedAt: null,
+      metadataCheckedAt: null,
+    });
+  });
+
+  it.each([
+    'title',
+    'channel_name',
+    'thumbnail_url',
+    'duration_seconds',
+    'metadata_fetched_at',
+    'metadata_checked_at',
+    'created_at',
+    'updated_at',
+  ])('denies direct insertion into %s', async (column) => {
+    const result = await db.query<{ permitted: boolean }>(
+      `
+      SELECT has_column_privilege(
+        'scy_app',
+        'curation.videos',
+        $1::text,
+        'INSERT'
+      ) AS permitted
+    `,
+      [column],
+    );
+
+    expect(result.rows[0].permitted).toBe(false);
+  });
+
+  it('rejects attempts to supply metadata during insertion', async () => {
+    await expect(
+      withDatabase(async (tx) => {
+        await tx.execute(sql`
+        INSERT INTO curation.videos (youtube_id, title)
+        VALUES ('ABCDEFGHIJK', 'Unauthorized title')
+      `);
+      }),
+    ).rejects.toMatchObject({
+      cause: expect.objectContaining({ code: '42501' }),
+    });
+  });
 });

@@ -14,6 +14,7 @@ const denied = async (sql, code = '42501') => assert.rejects(exec(sql), { code }
 await exec(`create role anon; create role authenticated; create schema auth;
  create table auth.users(id uuid primary key); insert into auth.users values ('${a}');`);
 const orm = drizzle(db);
+// Run twice to verify migration idempotency.
 await migrate(orm, { migrationsFolder: './drizzle' });
 await migrate(orm, { migrationsFolder: './drizzle' });
 await exec(`insert into auth.users values ('${b}'); set role scy_app`);
@@ -37,9 +38,18 @@ const entry = (
 select id,'${video}',${p},${start},${end} from curation.collections where slug='${slug}'`;
 const v = 'abcdefghijk',
   w = 'ABCDEFGHIJK';
-await exec(
-  `insert into curation.videos(youtube_id,duration_seconds) values ('${v}',180),('${w}',null)`,
+// Application accounts may insert video IDs but cannot supply metadata.
+await denied(
+  `insert into curation.videos(youtube_id,duration_seconds) values ('${v}',180)`,
+  '42501',
 );
+
+await exec(`insert into curation.videos(youtube_id) values ('${v}'),('${w}')`);
+
+// Populate fixture metadata using the privileged database role.
+await exec(`reset role`);
+await exec(`update curation.videos set duration_seconds=180 where youtube_id='${v}'`);
+await exec(`set role scy_app`);
 await exec(entry('listed', v, 0, null, null));
 await exec(entry('mine', v, 0, 90, 180));
 await exec(entry('link', v, 0, null, 90));
