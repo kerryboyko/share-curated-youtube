@@ -18,6 +18,8 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
     notFound();
   }
 
+  const collectionPath = `/${collection.username}/c/${collection.slug}`;
+
   return (
     <article>
       {collection.visibility !== 'public' ? (
@@ -38,7 +40,9 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
           <nav aria-label="Collection management">
             <p>Visibility: {collection.visibility}</p>
 
-            <Link href={`/${collection.username}/c/${collection.slug}/edit`}>Edit collection</Link>
+            <Link href={`${collectionPath}/edit`}>Edit collection</Link>
+            {' · '}
+            <Link href={`${collectionPath}/add-video`}>Add video</Link>
           </nav>
         ) : null}
       </header>

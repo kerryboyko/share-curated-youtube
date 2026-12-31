@@ -43,5 +43,6 @@ export const config = {
     '/:username/collections',
     '/:username/c/:slug',
     '/:username/c/:slug/edit',
+    '/:username/c/:slug/add-video',
   ],
 };

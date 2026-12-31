@@ -1,0 +1,42 @@
+.form {
+  display: grid;
+  gap: 1rem;
+  overflow-wrap: anywhere;
+
+  label {
+    font-weight: 600;
+  }
+
+  input:not([type='checkbox']),
+  textarea {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 0.3rem;
+    border: 1px solid #857d73;
+    border-radius: 0.4rem;
+    padding: 0.65rem;
+    font: inherit;
+    font-weight: 400;
+    background: #fff;
+    color: #242328;
+  }
+
+  > a {
+    justify-self: center;
+    color: inherit;
+  }
+}
+
+.timestamps {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #857d73;
+  border-radius: 0.4rem;
+
+  legend {
+    font-weight: 600;
+  }
+}

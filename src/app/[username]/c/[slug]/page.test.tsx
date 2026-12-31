@@ -130,6 +130,10 @@ describe('Collection page', () => {
       '/alice/c/screenwriting/edit',
     );
 
+    expect(screen.getByRole('link', { name: 'Add video' }).getAttribute('href')).toBe(
+      '/alice/c/screenwriting/add-video',
+    );
+
     expect(screen.getByText('Visibility: public')).toBeTruthy();
   });
 
@@ -140,6 +144,7 @@ describe('Collection page', () => {
 
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.queryByRole('link', { name: 'Edit collection' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Add video' })).toBeNull();
     expect(screen.queryByText(/Visibility:/)).toBeNull();
   });
 
