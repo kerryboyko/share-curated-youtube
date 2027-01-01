@@ -157,3 +157,17 @@ export function parseYoutubeVideo(input: string): YoutubeVideo | null {
     endSeconds: extractEndTimestamp(url),
   };
 }
+
+/* We're deliberately reconstructing the URL from our stored values. 
+   Any tracking parameters from the originally submitted URL are discarded. */
+export function buildYoutubeUrl(videoId: string, startSeconds: number | null = null): string {
+  const url = new URL('https://www.youtube.com/watch');
+
+  url.searchParams.set('v', videoId);
+
+  if (startSeconds !== null && startSeconds > 0) {
+    url.searchParams.set('t', String(startSeconds));
+  }
+
+  return url.href;
+}

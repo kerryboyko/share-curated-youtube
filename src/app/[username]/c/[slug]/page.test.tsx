@@ -194,4 +194,47 @@ describe('Collection page', () => {
 
     expect(document.querySelector('meta[name="robots"]')).toBeNull();
   });
+
+  it('renders videos belonging to the collection', async () => {
+    await db.exec(`
+    INSERT INTO curation.videos (
+      youtube_id,
+      title,
+      channel_name,
+      metadata_fetched_at
+    ) VALUES (
+      'dQw4w9WgXcQ',
+      'Never Gonna Give You Up',
+      'Rick Astley',
+      now()
+    );
+
+    INSERT INTO curation.collection_videos (
+      collection_id,
+      youtube_id,
+      commentary,
+      position,
+      start_seconds,
+      end_seconds
+    )
+    SELECT
+      id,
+      'dQw4w9WgXcQ',
+      'An important example of **audience expectations**.',
+      0,
+      30,
+      90
+    FROM curation.collections
+    WHERE slug = 'screenwriting';
+  `);
+
+    render(await page('screenwriting'));
+
+    expect(screen.getByRole('heading', { name: 'Never Gonna Give You Up' })).toBeTruthy();
+
+    expect(screen.getByText('Rick Astley')).toBeTruthy();
+    expect(screen.getByText('audience expectations').tagName).toBe('STRONG');
+    expect(screen.getByText('Suggested segment: 00:30–01:30')).toBeTruthy();
+    expect(screen.queryByText(/doesn't contain any videos yet/)).toBeNull();
+  });
 });

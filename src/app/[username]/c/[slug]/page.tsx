@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getCollection } from '@/collection/queries';
 import { Renderer } from '@/components/Markdown/Renderer';
+import { VideoList } from '@/video/components/VideoList';
+import { getCollectionVideos } from '@/video/queries';
 
 interface CollectionPageProps {
   params: Promise<{
@@ -17,6 +19,8 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
   if (collection === undefined) {
     notFound();
   }
+
+  const videos = await getCollectionVideos(username, slug);
 
   const collectionPath = `/${collection.username}/c/${collection.slug}`;
 
@@ -49,8 +53,14 @@ export default async function CollectionPage({ params }: CollectionPageProps) {
 
       {collection.description !== null ? <Renderer markdown={collection.description} /> : null}
 
-      <section aria-label="Videos">
-        <p>This collection doesn't contain any videos yet.</p>
+      <section aria-labelledby="collection-videos">
+        <h2 id="collection-videos">Videos</h2>
+
+        {videos.length > 0 ? (
+          <VideoList videos={videos} />
+        ) : (
+          <p>This collection doesn't contain any videos yet.</p>
+        )}
       </section>
     </article>
   );

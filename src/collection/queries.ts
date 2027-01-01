@@ -89,3 +89,13 @@ export async function getCurrentUserCollections() {
       .orderBy(desc(collections.updatedAt), asc(collections.slug)),
   );
 }
+
+export async function getEditableCollectionForUpdate(
+  tx: DatabaseTransaction,
+  collectionId: string,
+) {
+  const [collection] = await getOwnedCollectionForUpdate(tx, collectionId).where(
+    isNotNull(profiles.onboardingCompletedAt),
+  );
+  return collection;
+}

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildYoutubeUrl,
   parseYoutubeVideo,
   parseYoutubeVideoId,
   youtubeVideoIdSchema,
@@ -265,5 +266,23 @@ describe('parseYoutubeVideo', () => {
     'https://youtube.com/watch?t=90',
   ])('rejects invalid video input (%s)', (input) => {
     expect(parseYoutubeVideo(input)).toBeNull();
+  });
+});
+
+describe('buildYoutubeUrl', () => {
+  it('constructs a canonical YouTube URL', () => {
+    expect(buildYoutubeUrl(videoId)).toBe(`https://www.youtube.com/watch?v=${videoId}`);
+  });
+
+  it('includes a positive start timestamp', () => {
+    expect(buildYoutubeUrl(videoId, 90)).toBe(`https://www.youtube.com/watch?v=${videoId}&t=90`);
+  });
+
+  it('omits a zero timestamp', () => {
+    expect(buildYoutubeUrl(videoId, 0)).toBe(`https://www.youtube.com/watch?v=${videoId}`);
+  });
+
+  it('omits a null timestamp', () => {
+    expect(buildYoutubeUrl(videoId, null)).toBe(`https://www.youtube.com/watch?v=${videoId}`);
   });
 });

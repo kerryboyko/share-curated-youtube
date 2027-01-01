@@ -1,6 +1,6 @@
 import 'server-only';
 
-import { and, asc, eq, max } from 'drizzle-orm';
+import { and, asc, eq, max, type SQL } from 'drizzle-orm';
 import { withDatabase, type DatabaseTransaction } from '@/db';
 import { collections, collectionVideos, profiles, videos } from '@/db/schema';
 
@@ -48,6 +48,16 @@ export async function getCollectionVideos(username: string, slug: string) {
         .where(and(eq(profiles.username, username), eq(collections.slug, slug)))
         .orderBy(asc(collectionVideos.position)),
     { username, slug },
+  );
+}
+
+export function matchesCollectionVideo(
+  collectionId: string,
+  youtubeId: string,
+): SQL<unknown> | undefined {
+  return and(
+    eq(collectionVideos.collectionId, collectionId),
+    eq(collectionVideos.youtubeId, youtubeId),
   );
 }
 
